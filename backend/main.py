@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from mcp_server.auth import RequireToken
 from mcp_server.server import create_mcp
@@ -42,6 +44,18 @@ def domain_error(request: Request, exc: DomainError):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+# Deploy: serve the built React app from the same service (run `npm run build` first)
+DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+    if (DIST / "food").is_dir():
+        app.mount("/food", StaticFiles(directory=DIST / "food"), name="food")
+
+    @app.get("/", include_in_schema=False)
+    def website():
+        return FileResponse(DIST / "index.html")
 
 
 # sabse aakhir mein: MCP endpoint /mcp par
