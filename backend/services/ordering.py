@@ -43,9 +43,7 @@ def set_cart_item(db, user, dish_id: str, quantity: int):
         if item:
             db.delete(item)
     else:
-        dish = _checked_dish(db, user, dish_id)
-        if any(i["restaurant_id"] != dish.restaurant_id for i in view_cart(db, user)["items"]):
-            raise DomainError("Cart has items from another restaurant. Empty it first.", 409)
+        _checked_dish(db, user, dish_id)
         if item:
             item.quantity = quantity
         else:

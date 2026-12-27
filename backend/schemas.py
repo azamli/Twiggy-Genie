@@ -38,6 +38,8 @@ class DishOut(BaseModel):
 
 
 class ProfileUpdate(ProfileIn):
+    name: str | None = Field(None, max_length=80)
+    phone: str | None = Field(None, max_length=15)
     address: str | None = None
     lat: float | None = Field(None, ge=-90, le=90)
     lng: float | None = Field(None, ge=-180, le=180)

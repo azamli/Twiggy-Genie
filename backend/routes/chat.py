@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 
 from genie import graph
+from genie.agent import LLMError
 
 from ..services.errors import DomainError
 from ..services.security import bearer, current_user
@@ -30,8 +31,11 @@ async def chat(body: ChatIn, user=Depends(current_user),
         try:
             async for event in graph.run(user, creds.credentials, body.message):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except LLMError as exc:
+            logging.error("%s", exc)
+            yield f"data: {json.dumps({'type': 'error', 'text': str(exc)})}\n\n"
         except Exception:
             logging.exception("Genie failed")
-            yield f"data: {json.dumps({'type': 'error', 'text': 'Genie abhi jawab nahi de paya'})}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'text': 'Genie could not answer. Check the backend terminal.'})}\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")

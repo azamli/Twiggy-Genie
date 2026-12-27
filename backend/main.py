@@ -8,7 +8,7 @@ from mcp_server.auth import RequireToken
 from mcp_server.server import create_mcp
 
 from . import models  # noqa: F401  (tables register karne ke liye)
-from .database import Base, engine
+from .database import Base, add_missing_columns, engine
 from .routes import auth, cart, chat, eval, orders, owner, profile, restaurants
 from .services.errors import DomainError
 
@@ -20,6 +20,7 @@ mcp_app = mcp.streamable_http_app()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(engine)
+    add_missing_columns()
     async with mcp.session_manager.run():
         yield
 

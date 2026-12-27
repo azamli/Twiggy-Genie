@@ -48,3 +48,14 @@ def current_user(
     if not user:
         raise HTTPException(401, "Invalid or missing token")
     return user
+
+
+def optional_user(
+    city: str = "Bengaluru",
+    creds: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User:
+    """Visitors can browse. Cart, orders and Genie still need a login."""
+    if creds:
+        return current_user(creds, db)
+    return User(city=city, diet="nonveg", allergens=[], budget=500)

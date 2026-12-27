@@ -6,7 +6,7 @@ from ..schemas import ProfileUpdate
 from ..services.security import current_user
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
-FIELDS = ["email", "diet", "allergens", "city", "budget", "address", "lat", "lng"]
+FIELDS = ["email", "name", "phone", "diet", "allergens", "city", "budget", "address", "lat", "lng"]
 
 
 def show(user):

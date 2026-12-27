@@ -9,6 +9,8 @@ class User(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(unique=True, index=True)
+    name: Mapped[str | None]
+    phone: Mapped[str | None]
     password_hash: Mapped[str | None]
     token_hash: Mapped[str | None] = mapped_column(unique=True, index=True)
     address: Mapped[str | None]

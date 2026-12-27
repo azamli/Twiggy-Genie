@@ -3,7 +3,8 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..services import ordering
+from ..models import Dish
+from ..services import guardrails, ordering
 from ..services.security import current_user
 
 router = APIRouter(prefix="/api/cart", tags=["cart"])
@@ -17,6 +18,14 @@ class CartIn(BaseModel):
 @router.get("")
 def view(user=Depends(current_user), db: Session = Depends(get_db)):
     return ordering.view_cart(db, user)
+
+
+@router.get("/checks")
+def checks(user=Depends(current_user), db: Session = Depends(get_db)):
+    cart = ordering.view_cart(db, user)
+    problems = [p for i in cart["items"] if (p := guardrails.problem(user, db.get(Dish, i["dish_id"])))]
+    return {"problems": problems, "diet": user.diet, "allergens": user.allergens,
+            "city": user.city, "budget": user.budget}
 
 
 @router.put("")

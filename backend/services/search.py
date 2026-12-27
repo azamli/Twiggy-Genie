@@ -76,3 +76,26 @@ def menu(db, user, restaurant_id: str):
             for d in db.query(Dish).filter_by(restaurant_id=r.id)
         ],
     }
+
+
+def search_dishes(db, user, text: str, veg=False, max_price=None):
+    """Safe dishes from open restaurants in the user's city, matched by name or cuisine."""
+    like = f"%{text.strip()}%"
+    rows = (
+        db.query(Dish, Restaurant).join(Restaurant, Dish.restaurant_id == Restaurant.id)
+        .filter(func.lower(Restaurant.city) == user.city.lower(),
+                Restaurant.is_open, Restaurant.approved,
+                Dish.name.ilike(like) | Restaurant.cuisine.ilike(like))
+        .order_by(Dish.rating.desc())
+    )
+    results = []
+    for d, r in rows:
+        if (guardrails.problem(user, d) or (veg and d.veg_type != "veg")
+                or (max_price is not None and d.price > max_price)):
+            continue
+        results.append({"id": d.id, "name": d.name, "price": d.price, "rating": d.rating,
+                        "veg_type": d.veg_type, "restaurant": r.name,
+                        "eta_minutes": eta(db, user, r, d.prep_minutes)})
+        if len(results) == 30:
+            break
+    return results
