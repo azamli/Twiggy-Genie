@@ -9,6 +9,8 @@ import re
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
+from backend.metrics import TOOL_CALLS
+
 from . import agent
 from .memory import get_session
 from .prompts import SYSTEM
@@ -85,6 +87,7 @@ async def run(user, token: str, message: str):
                 args = {"confirmation_id": pending["confirmation_id"], "confirm_large": state.large_ok}
                 yield {"type": "tool", "name": "place_order", "args": args}
                 result = await mcp.call_tool("place_order", args)
+                TOOL_CALLS.labels("place_order", str(not result.isError).lower()).inc()
                 state.pending, state.large_ok = None, False
                 if result.isError:
                     yield reply(f"Order failed: {result_text(result)}")
@@ -122,6 +125,7 @@ async def run(user, token: str, message: str):
                             raise ValueError("Tool not allowed")
                         yield {"type": "tool", "name": name, "args": args}
                         result = await mcp.call_tool(name, args)
+                        TOOL_CALLS.labels(name, str(not result.isError).lower()).inc()
                         content = compact(name, result)
                         max_price = args.get("max_price", max_price)
                         dishes = cards(name, result, max_price) or dishes

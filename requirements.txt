@@ -7,3 +7,4 @@ pytest
 httpx
 mcp>=1.12,<2
 python-dotenv
+prometheus-client

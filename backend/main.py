@@ -10,6 +10,7 @@ from mcp_server.auth import RequireToken
 from mcp_server.server import create_mcp
 
 from . import models  # noqa: F401  (tables register karne ke liye)
+from . import metrics
 from .database import Base, add_missing_columns, engine
 from .routes import auth, cart, chat, eval, orders, owner, profile, restaurants
 from .services.errors import DomainError
@@ -34,6 +35,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
 
 for module in (auth, eval, profile, restaurants, cart, orders, chat, owner):
     app.include_router(module.router)
+
+
+app.middleware("http")(metrics.record)
+app.include_router(metrics.router)
 
 
 @app.exception_handler(DomainError)
